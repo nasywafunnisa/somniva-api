@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LupaSandiController;
+use App\Http\Controllers\JurnalController;
 
 // Publik (tanpa token)
 Route::post('/register', [AuthController::class, 'daftar']);
@@ -15,4 +16,7 @@ Route::post('/reset-sandi', [LupaSandiController::class, 'reset'])->middleware('
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'saya']);
     Route::post('/logout', [AuthController::class, 'keluar']);
+    Route::get('/jurnal', [JurnalController::class, 'daftar']);
+    Route::post('/jurnal', [JurnalController::class, 'simpan']);
+    Route::delete('/jurnal', [JurnalController::class, 'hapusSemua']);
 });
