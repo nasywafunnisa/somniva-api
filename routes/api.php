@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LupaSandiController;
 use App\Http\Controllers\JurnalController;
+use App\Http\Controllers\ProfilController;
 
 // Publik (tanpa token)
 Route::post('/register', [AuthController::class, 'daftar']);
@@ -19,4 +20,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/jurnal', [JurnalController::class, 'daftar']);
     Route::post('/jurnal', [JurnalController::class, 'simpan']);
     Route::delete('/jurnal', [JurnalController::class, 'hapusSemua']);
+    Route::put('/profil', [ProfilController::class, 'ubah']);
+    Route::get('/privasi', [ProfilController::class, 'izin']);
+    Route::put('/privasi', [ProfilController::class, 'ubahIzin']);
+    Route::delete('/akun', [ProfilController::class, 'hapusAkun']);
 });
