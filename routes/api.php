@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LupaSandiController;
 use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ProgramController;
 
 // Publik (tanpa token)
 Route::post('/register', [AuthController::class, 'daftar']);
@@ -24,4 +25,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/privasi', [ProfilController::class, 'izin']);
     Route::put('/privasi', [ProfilController::class, 'ubahIzin']);
     Route::delete('/akun', [ProfilController::class, 'hapusAkun']);
+    Route::get('/program', [ProgramController::class, 'tampil']);
+    Route::post('/program/mulai', [ProgramController::class, 'mulaiUlang']);
+    Route::put('/program/centang', [ProgramController::class, 'centang']);
+    Route::post('/program/maju-demo', [ProgramController::class, 'majuDemo']);
 });
