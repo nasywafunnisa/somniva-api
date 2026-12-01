@@ -8,8 +8,8 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProgramController;
 
 // Publik (tanpa token)
-Route::post('/register', [AuthController::class, 'daftar']);
-Route::post('/login', [AuthController::class, 'masuk']);
+Route::post('/register', [AuthController::class, 'daftar'])->middleware('throttle:daftar');
+Route::post('/login', [AuthController::class, 'masuk'])->middleware('throttle:login');
 Route::post('/lupa-sandi', [LupaSandiController::class, 'kirimKode'])->middleware('throttle:5,1');
 Route::post('/cek-kode', [LupaSandiController::class, 'cekKode'])->middleware('throttle:10,1');
 Route::post('/reset-sandi', [LupaSandiController::class, 'reset'])->middleware('throttle:10,1');
