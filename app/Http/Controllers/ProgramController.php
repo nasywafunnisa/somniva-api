@@ -2,127 +2,79 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ProgramPengguna;
+use App\Http\Requests\CentangProgramRequest;
+use App\Http\Requests\MulaiProgramRequest;
+use App\Http\Resources\ProgramResource;
+use App\Services\ProgramHarian;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/** Program tidur 14 hari milik pengguna yang sedang login. */
 class ProgramController extends Controller
 {
-    private const TOTAL = 14;
+    public function __construct(private readonly ProgramHarian $program)
+    {
+    }
 
     /** Status program. Kalau belum pernah dibuka, dimulai hari ini (Hari 1). */
     public function tampil(Request $request): JsonResponse
     {
-        $p = $this->ambilAtauMulai($request->user()->id);
+        $program = $this->program->ambilAtauMulai($request->user()->id);
 
-        return response()->json(['data' => $this->ubah($p)]);
+        return $this->respons($program);
     }
 
     /** Mulai ulang dari Hari 1 dengan centang kosong. */
-    public function mulaiUlang(Request $request): JsonResponse
+    public function mulaiUlang(MulaiProgramRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'tanggal' => ['nullable', 'date_format:Y-m-d'],
-        ]);
-
-        $p = ProgramPengguna::updateOrCreate(
-            ['user_id' => $request->user()->id],
-            [
-                'mulai' => $data['tanggal'] ?? now()->toDateString(),
-                'centang' => [],
-            ]
+        $program = $this->program->mulaiUlang(
+            $request->user()->id,
+            $request->validated('tanggal')
         );
 
-        return response()->json(['data' => $this->ubah($p)]);
+        return $this->respons($program);
     }
 
-    /** Centang atau batalkan satu tugas. Hanya tugas hari ini. */
-    public function centang(Request $request): JsonResponse
+    /** Mencentang atau membatalkan satu tugas. Hanya tugas hari ini yang boleh. */
+    public function centang(CentangProgramRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'hari' => ['required', 'integer', 'between:1,14'],
-            'tugas' => ['required', 'integer', 'between:0,2'],
-            'dicentang' => ['required', 'boolean'],
-        ]);
+        $data = $request->validated();
+        $program = $this->program->ambilAtauMulai($request->user()->id);
 
-        $hari = (int) $data['hari'];
-        $tugas = (int) $data['tugas'];
-        $p = $this->ambilAtauMulai($request->user()->id);
-
-        if ($hari !== $this->hariAktif($p)) {
+        if ((int) $data['hari'] !== $this->program->hariAktif($program)) {
             return response()->json([
                 'message' => 'Hanya tugas hari ini yang bisa dicentang.',
             ], 422);
         }
 
-        $semua = $p->centang ?? [];
-        $kunci = (string) $hari;
-        $set = $semua[$kunci] ?? [];
+        $program = $this->program->ubahCentang(
+            $program,
+            (int) $data['hari'],
+            (int) $data['tugas'],
+            (bool) $data['dicentang']
+        );
 
-        if ($data['dicentang']) {
-            if (! in_array($tugas, $set, true)) {
-                $set[] = $tugas;
-            }
-        } else {
-            $set = array_values(array_diff($set, [$tugas]));
-        }
-
-        sort($set);
-
-        if ($set === []) {
-            unset($semua[$kunci]);
-        } else {
-            $semua[$kunci] = $set;
-        }
-
-        $p->centang = $semua;
-        $p->save();
-
-        return response()->json(['data' => $this->ubah($p)]);
+        return $this->respons($program);
     }
 
-    /** KHUSUS DEMO (server lokal): maju satu hari, hari ini dianggap selesai. */
+    /** KHUSUS DEMO (hanya APP_ENV=local): maju satu hari. Di lingkungan lain 404. */
     public function majuDemo(Request $request): JsonResponse
     {
         abort_unless(app()->environment('local'), 404);
 
-        $p = $this->ambilAtauMulai($request->user()->id);
-        $hari = $this->hariAktif($p);
+        $program = $this->program->ambilAtauMulai($request->user()->id);
 
-        if ($hari < self::TOTAL) {
-            $semua = $p->centang ?? [];
-            $semua[(string) $hari] = [0, 1, 2];
-            $p->centang = $semua;
-            $p->mulai = $p->mulai->copy()->subDay();
-            $p->save();
-        }
-
-        return response()->json(['data' => $this->ubah($p)]);
+        return $this->respons($this->program->majuSatuHari($program));
     }
 
-    private function ambilAtauMulai(int $userId): ProgramPengguna
+        /**
+     * Membungkus status program menjadi {"data": ...}. Status dipaksa 200,
+     * karena Laravel otomatis memakai 201 untuk model yang baru dibuat.
+     */
+    private function respons($program): JsonResponse
     {
-        return ProgramPengguna::firstOrCreate(
-            ['user_id' => $userId],
-            ['mulai' => now()->toDateString(), 'centang' => []]
-        );
-    }
-
-    private function hariAktif(ProgramPengguna $p): int
-    {
-        $selisih = (int) $p->mulai->copy()->startOfDay()
-            ->diffInDays(now()->startOfDay(), false);
-
-        return max(1, min(self::TOTAL, $selisih + 1));
-    }
-
-    private function ubah(ProgramPengguna $p): array
-    {
-        return [
-            'mulai' => $p->mulai->format('Y-m-d'),
-            'hari_aktif' => $this->hariAktif($p),
-            'total' => self::TOTAL,
-            'centang' => (object) ($p->centang ?? []),
-        ];
+        return (new ProgramResource($program))
+            ->response()
+            ->setStatusCode(200);
     }
 }
