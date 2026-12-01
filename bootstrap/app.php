@@ -18,10 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn($request) => $request->is('api/*') ? null : route('login')
         );
 
-        $middleware->alias([
-            'admin' => \App\Http\Middleware\PastikanAdmin::class,
-        ]);
-
         // Alias middleware khusus admin
         $middleware->alias([
             'admin' => \App\Http\Middleware\PastikanAdmin::class,

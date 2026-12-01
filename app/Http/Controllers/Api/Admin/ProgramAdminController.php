@@ -13,11 +13,11 @@ class ProgramAdminController extends Controller
     private function bentuk(Program $p): array
     {
         return [
-            'id'      => $p->id,
-            'nama'    => $p->nama,
-            'status'  => $p->status,
-            'peserta' => $p->peserta,
-            'tugas'   => $p->tugas->map(fn ($t) => [
+            'id' => $p->id,
+            'nama' => $p->nama,
+            'status' => $p->status,
+            'peserta' => (int) $p->peserta,
+            'tugas' => $p->tugas->map(fn($t) => [
                 'hari' => $t->hari,
                 'teks' => $t->teks,
             ])->values(),
@@ -27,7 +27,7 @@ class ProgramAdminController extends Controller
     public function index()
     {
         return Program::with('tugas')->latest('id')->get()
-            ->map(fn ($p) => $this->bentuk($p));
+            ->map(fn($p) => $this->bentuk($p));
     }
 
     public function store(Request $r)
@@ -41,7 +41,7 @@ class ProgramAdminController extends Controller
     public function update(Request $r, Program $program)
     {
         $data = $r->validate([
-            'nama'   => ['sometimes', 'required', 'string', 'max:120'],
+            'nama' => ['sometimes', 'required', 'string', 'max:120'],
             'status' => ['sometimes', 'in:aktif,draf,nonaktif'],
         ]);
         $program->update($data);
@@ -82,7 +82,7 @@ class ProgramAdminController extends Controller
 
         // Nomor hari sesudahnya digeser naik, sama seperti di tampilan.
         $program->tugas()->orderBy('hari')->get()
-            ->each(fn ($t, $i) => $t->update(['hari' => $i + 1]));
+            ->each(fn($t, $i) => $t->update(['hari' => $i + 1]));
 
         return $this->bentuk($program->load('tugas'));
     }
