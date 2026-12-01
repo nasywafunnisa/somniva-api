@@ -2,65 +2,60 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UbahIzinRequest;
+use App\Http\Requests\UbahProfilRequest;
+use App\Http\Resources\PenggunaResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
+/** Profil pengguna, izin privasi, dan penghapusan akun. */
 class ProfilController extends Controller
 {
-    /** Ubah nama, email, target tidur, dan jam bangun. */
-    public function ubah(Request $request): JsonResponse
+    /** Mengubah nama, email, target tidur, dan jam bangun. */
+    public function ubah(UbahProfilRequest $request): JsonResponse
     {
         $user = $request->user();
+        $data = $request->validated();
 
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
-            'email' => [
-                'required', 'email', 'max:150',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-            'target_tidur_jam' => ['required', 'integer', 'between:4,12'],
-            'jam_bangun' => ['required', 'date_format:H:i'],
-        ]);
-
+        // forceFill dipakai hanya dengan daftar field eksplisit di bawah,
+        // sehingga kolom sensitif seperti "peran" tidak bisa ikut berubah.
         $user->forceFill([
-    'name' => $data['nama'],
-    'email' => $data['email'],
-    'target_tidur_jam' => $data['target_tidur_jam'],
-    'jam_bangun' => $data['jam_bangun'],
-])->save();
+            'name' => $data['nama'],
+            'email' => $data['email'],
+            'target_tidur_jam' => $data['target_tidur_jam'],
+            'jam_bangun' => $data['jam_bangun'],
+        ])->save();
 
         return response()->json([
-            'pengguna' => $this->ubahJson($user->fresh()),
+            'pengguna' => new PenggunaResource($user->fresh()),
         ]);
     }
 
-    /** Ambil 3 izin privasi. */
+    /** Mengambil tiga izin privasi milik pengguna. */
     public function izin(Request $request): JsonResponse
     {
-        return response()->json(['data' => $this->izinJson($request->user())]);
+        return response()->json(['data' => $this->bentukIzin($request->user())]);
     }
 
-    /** Ubah izin privasi. Boleh mengirim sebagian saja. */
-    public function ubahIzin(Request $request): JsonResponse
+    /** Mengubah izin privasi; field yang tidak dikirim dibiarkan seperti semula. */
+    public function ubahIzin(UbahIzinRequest $request): JsonResponse
     {
         $user = $request->user();
-
-        $data = $request->validate([
-            'simpan_riwayat' => ['sometimes', 'boolean'],
-            'analisis_korelasi' => ['sometimes', 'boolean'],
-            'rekomendasi_pribadi' => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         if ($data !== []) {
             $user->forceFill($data)->save();
         }
 
-        return response()->json(['data' => $this->izinJson($user->fresh())]);
+        return response()->json(['data' => $this->bentukIzin($user->fresh())]);
     }
 
-    /** Hapus akun beserta semua datanya (jurnal ikut terhapus). */
+    /**
+     * Menghapus akun beserta semua datanya (jurnal ikut terhapus lewat relasi
+     * database). Token dicabut dalam satu transaksi supaya tidak ada sisa sesi.
+     */
     public function hapusAkun(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -75,21 +70,8 @@ class ProfilController extends Controller
         ]);
     }
 
-    private function ubahJson($user): array
-    {
-        return [
-            'id' => $user->id,
-            'nama' => $user->name,
-            'email' => $user->email,
-            'peran' => $user->peran ?? null,
-            'target_tidur_jam' => $user->target_tidur_jam,
-            'jam_bangun' => $user->jam_bangun
-                ? substr((string) $user->jam_bangun, 0, 5)
-                : null,
-        ];
-    }
-
-    private function izinJson($user): array
+    /** Bentuk izin privasi untuk respons API. */
+    private function bentukIzin(User $user): array
     {
         return [
             'simpan_riwayat' => (bool) $user->simpan_riwayat,
