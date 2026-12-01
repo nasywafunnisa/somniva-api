@@ -1,58 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Somniva API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend aplikasi Somniva (pelacak dan program tidur) untuk sisi pengguna.
+Dibangun dengan Laravel dan autentikasi token Laravel Sanctum.
 
-## About Laravel
+## Kebutuhan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 atau lebih baru, Composer
+- MySQL (misalnya lewat Laragon)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Cara memasang
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env          # Windows: copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database kosong bernama `somniva`, lalu sesuaikan `DB_*` di `.env`. Setelah itu:
 
-## Contributing
+```bash
+php artisan migrate
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+API berjalan di `http://127.0.0.1:8000/api`.
 
-## Code of Conduct
+## Konfigurasi penting (`.env`)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Kunci          | Keterangan                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`      | `local` untuk pengembangan. Di produksi wajib `production` (menonaktifkan kode uji lupa sandi dan endpoint demo) |
+| `APP_DEBUG`    | `true` hanya untuk pengembangan; produksi `false`                                                                |
+| `APP_TIMEZONE` | `Asia/Jakarta` (dipakai untuk "hari ini" pada jurnal dan program)                                                |
+| `MAIL_MAILER`  | `log`: email reset sandi ditulis ke `storage/logs/laravel.log`                                                   |
 
-## Security Vulnerabilities
+## Menjalankan tes
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan test
+```
 
-## License
+Tes memakai database SQLite di memori, sehingga database `somniva` tidak tersentuh.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Autentikasi
+
+Kirim header berikut pada setiap permintaan:
+
+```
+Accept: application/json
+Authorization: Bearer <token>   (untuk rute privat)
+```
+
+Token didapat dari `/register` atau `/login` dan berlaku 30 hari.
+Percobaan login dibatasi 5 per menit per kombinasi email dan IP; daftar 10 per menit per IP (balasan 429).
+
+## Endpoint
+
+Awalan semua rute: `/api`.
+
+### Publik
+
+| Metode | Rute           | Fungsi                                                                       |
+| ------ | -------------- | ---------------------------------------------------------------------------- |
+| POST   | `/register`    | Daftar akun (`nama`, `email`, `password`, `target_tidur_jam` opsional 7/8/9) |
+| POST   | `/login`       | Masuk (`email`, `password`)                                                  |
+| POST   | `/lupa-sandi`  | Kirim kode reset 6 digit ke email                                            |
+| POST   | `/cek-kode`    | Periksa kode reset                                                           |
+| POST   | `/reset-sandi` | Atur kata sandi baru memakai kode                                            |
+
+### Privat (butuh token)
+
+| Metode | Rute                 | Fungsi                                              |
+| ------ | -------------------- | --------------------------------------------------- |
+| GET    | `/me`                | Data pengguna yang sedang login                     |
+| POST   | `/logout`            | Cabut token yang sedang dipakai                     |
+| GET    | `/jurnal`            | Semua catatan tidur milik sendiri                   |
+| POST   | `/jurnal`            | Simpan atau perbarui catatan (satu per tanggal)     |
+| DELETE | `/jurnal`            | Hapus semua catatan milik sendiri                   |
+| PUT    | `/profil`            | Ubah nama, email, target tidur, jam bangun          |
+| GET    | `/privasi`           | Lihat izin privasi                                  |
+| PUT    | `/privasi`           | Ubah izin privasi (boleh sebagian)                  |
+| DELETE | `/akun`              | Hapus akun beserta semua datanya                    |
+| GET    | `/program`           | Status program 14 hari                              |
+| POST   | `/program/mulai`     | Mulai ulang program                                 |
+| PUT    | `/program/centang`   | Centang atau batalkan tugas hari ini                |
+| POST   | `/program/maju-demo` | Khusus demo; hanya `APP_ENV=local` (selain itu 404) |
+
+Kesalahan validasi mengembalikan status 422 dengan bentuk `{ "message": "...", "errors": { "field": ["..."] } }`.
+
+## Struktur kode
+
+- `app/Http/Controllers`: pengatur permintaan dan respons (tipis)
+- `app/Http/Requests`: aturan validasi (FormRequest)
+- `app/Http/Resources`: bentuk data yang dikirim ke aplikasi
+- `app/Services`: aturan bisnis (misalnya program 14 hari)
+- `tests/Feature`: tes otomatis untuk setiap endpoint
