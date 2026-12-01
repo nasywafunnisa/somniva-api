@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LupaSandiController;
+use App\Http\Controllers\Api\Admin\ArtikelAdminController;
+use App\Http\Controllers\Api\Admin\PenggunaAdminController;
 
 // Publik (tanpa token)
 Route::post('/register', [AuthController::class, 'daftar']);
@@ -15,4 +17,10 @@ Route::post('/reset-sandi', [LupaSandiController::class, 'reset'])->middleware('
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'saya']);
     Route::post('/logout', [AuthController::class, 'keluar']);
+});
+
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/pengguna', [PenggunaAdminController::class, 'index']);
+    Route::patch('/pengguna/{user}/status', [PenggunaAdminController::class, 'ubahStatus']);
+    Route::apiResource('artikel', ArtikelAdminController::class)->except('show');
 });
