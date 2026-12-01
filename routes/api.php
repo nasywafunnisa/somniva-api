@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LupaSandiController;
 use App\Http\Controllers\Api\Admin\ArtikelAdminController;
 use App\Http\Controllers\Api\Admin\PenggunaAdminController;
+use App\Http\Controllers\Api\Admin\ProgramAdminController;
 
 // Publik (tanpa token)
 Route::post('/register', [AuthController::class, 'daftar']);
@@ -23,4 +24,8 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/pengguna', [PenggunaAdminController::class, 'index']);
     Route::patch('/pengguna/{user}/status', [PenggunaAdminController::class, 'ubahStatus']);
     Route::apiResource('artikel', ArtikelAdminController::class)->except('show');
+    Route::apiResource('program', ProgramAdminController::class)->except('show');
+    Route::post('/program/{program}/tugas', [ProgramAdminController::class, 'tambahTugas']);
+    Route::put('/program/{program}/tugas/{hari}', [ProgramAdminController::class, 'ubahTugas']);
+    Route::delete('/program/{program}/tugas/{hari}', [ProgramAdminController::class, 'hapusTugas']);
 });
