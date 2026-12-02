@@ -34,6 +34,8 @@ class AksesPrivatTest extends TestCase
             'program mulai' => ['POST', '/api/program/mulai'],
             'program centang' => ['PUT', '/api/program/centang'],
             'program maju demo' => ['POST', '/api/program/maju-demo'],
+            'pengingat lihat' => ['GET', '/api/pengingat'],
+            'pengingat simpan' => ['PUT', '/api/pengingat'],
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\LupaSandiController;
 use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\PengingatController;
 
 // Publik (tanpa token)
 Route::post('/register', [AuthController::class, 'daftar'])->middleware('throttle:daftar');
@@ -29,4 +30,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/program/mulai', [ProgramController::class, 'mulaiUlang']);
     Route::put('/program/centang', [ProgramController::class, 'centang']);
     Route::post('/program/maju-demo', [ProgramController::class, 'majuDemo']);
+    Route::get('/pengingat', [PengingatController::class, 'tampil']);
+    Route::put('/pengingat', [PengingatController::class, 'ubah']);
 });

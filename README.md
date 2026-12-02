@@ -48,7 +48,7 @@ Tes memakai database SQLite di memori, sehingga database `somniva` tidak tersent
 php artisan db:seed --class=JurnalContohSeeder
 ```
 
-Membuat akun `demo@somniva.test` (kata sandi `rahasia123`) dengan 14 hari catatan tidur. Hanya untuk pengembangan; dilewati di `APP_ENV=production`.
+Membuat akun `demo@somniva.test` (kata sandi `123456`) dengan 14 hari catatan tidur. Hanya untuk pengembangan; dilewati di `APP_ENV=production`.
 
 ## Autentikasi
 
@@ -78,21 +78,23 @@ Awalan semua rute: `/api`.
 
 ### Privat (butuh token)
 
-| Metode | Rute                 | Fungsi                                                    |
-| ------ | -------------------- | --------------------------------------------------------- |
-| GET    | `/me`                | Data pengguna yang sedang login                           |
-| POST   | `/logout`            | Cabut token yang sedang dipakai                           |
-| GET    | `/jurnal`            | Semua catatan tidur milik sendiri                         |
-| POST   | `/jurnal`            | Simpan atau perbarui catatan (satu per tanggal)           |
-| DELETE | `/jurnal`            | Hapus semua catatan milik sendiri                         |
-| PUT    | `/profil`            | Ubah nama, email, target tidur, jam bangun                |
-| GET    | `/privasi`           | Lihat izin privasi                                        |
-| PUT    | `/privasi`           | Ubah izin privasi (boleh sebagian)                        |
-| DELETE | `/akun`              | Hapus akun beserta semua datanya (wajib kirim `password`) |
-| GET    | `/program`           | Status program 14 hari                                    |
-| POST   | `/program/mulai`     | Mulai ulang program                                       |
-| PUT    | `/program/centang`   | Centang atau batalkan tugas hari ini                      |
-| POST   | `/program/maju-demo` | Khusus demo; hanya `APP_ENV=local` (selain itu 404)       |
+| Metode | Rute                 | Fungsi                                                                   |
+| ------ | -------------------- | ------------------------------------------------------------------------ |
+| GET    | `/me`                | Data pengguna yang sedang login                                          |
+| POST   | `/logout`            | Cabut token yang sedang dipakai                                          |
+| GET    | `/jurnal`            | Semua catatan tidur milik sendiri                                        |
+| POST   | `/jurnal`            | Simpan atau perbarui catatan (satu per tanggal)                          |
+| DELETE | `/jurnal`            | Hapus semua catatan milik sendiri                                        |
+| PUT    | `/profil`            | Ubah nama, email, target tidur, jam bangun                               |
+| GET    | `/privasi`           | Lihat izin privasi                                                       |
+| PUT    | `/privasi`           | Ubah izin privasi (boleh sebagian)                                       |
+| DELETE | `/akun`              | Hapus akun beserta semua datanya (wajib kirim `password`)                |
+| GET    | `/program`           | Status program 14 hari                                                   |
+| POST   | `/program/mulai`     | Mulai ulang program                                                      |
+| PUT    | `/program/centang`   | Centang atau batalkan tugas hari ini                                     |
+| POST   | `/program/maju-demo` | Khusus demo; hanya `APP_ENV=local` (selain itu 404)                      |
+| GET    | `/pengingat`         | Pengaturan pengingat tersimpan (`data` null bila belum pernah disimpan)  |
+| PUT    | `/pengingat`         | Simpan pengaturan pengingat (jam tidur/bangun, wind-down, alarm, 7 hari) |
 
 Kesalahan validasi mengembalikan status 422 dengan bentuk `{ "message": "...", "errors": { "field": ["..."] } }`.
 
