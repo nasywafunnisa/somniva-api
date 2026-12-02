@@ -24,7 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profil', [ProfilController::class, 'ubah']);
     Route::get('/privasi', [ProfilController::class, 'izin']);
     Route::put('/privasi', [ProfilController::class, 'ubahIzin']);
-    Route::delete('/akun', [ProfilController::class, 'hapusAkun']);
+    Route::delete('/akun', [ProfilController::class, 'hapusAkun'])->middleware('throttle:5,1');
     Route::get('/program', [ProgramController::class, 'tampil']);
     Route::post('/program/mulai', [ProgramController::class, 'mulaiUlang']);
     Route::put('/program/centang', [ProgramController::class, 'centang']);

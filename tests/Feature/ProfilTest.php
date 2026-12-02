@@ -114,9 +114,9 @@ class ProfilTest extends TestCase
             ->assertJsonValidationErrors(['simpan_riwayat']);
     }
 
-    public function test_hapus_akun_menghapus_pengguna_jurnal_dan_token(): void
+        public function test_hapus_akun_menghapus_pengguna_jurnal_dan_token(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['password' => 'rahasia123']);
         $user->createToken('uji');
         Sanctum::actingAs($user);
 
@@ -125,7 +125,7 @@ class ProfilTest extends TestCase
             'suasana' => 'Biasa', 'stres' => 3, 'kafein' => 0, 'aktif' => false, 'gadget_menit' => 10,
         ])->assertCreated();
 
-        $this->deleteJson('/api/akun')->assertOk();
+        $this->deleteJson('/api/akun', ['password' => 'rahasia123'])->assertOk();
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
         $this->assertDatabaseMissing('jurnal_tidur', ['user_id' => $user->id]);
@@ -135,10 +135,34 @@ class ProfilTest extends TestCase
     public function test_hapus_akun_tidak_menyentuh_pengguna_lain(): void
     {
         $orangLain = User::factory()->create();
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['password' => 'rahasia123']));
 
-        $this->deleteJson('/api/akun')->assertOk();
+        $this->deleteJson('/api/akun', ['password' => 'rahasia123'])->assertOk();
 
         $this->assertDatabaseHas('users', ['id' => $orangLain->id]);
+    }
+
+    public function test_hapus_akun_menolak_permintaan_tanpa_kata_sandi(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->deleteJson('/api/akun')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+
+        $this->assertDatabaseHas('users', ['id' => $user->id]);
+    }
+
+    public function test_hapus_akun_menolak_kata_sandi_yang_salah(): void
+    {
+        $user = User::factory()->create(['password' => 'rahasia123']);
+        Sanctum::actingAs($user);
+
+        $this->deleteJson('/api/akun', ['password' => 'salah-sengaja'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+
+        $this->assertDatabaseHas('users', ['id' => $user->id]);
     }
 }

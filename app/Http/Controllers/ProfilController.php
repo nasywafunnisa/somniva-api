@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Requests\HapusAkunRequest;
 
 /** Profil pengguna, izin privasi, dan penghapusan akun. */
 class ProfilController extends Controller
@@ -56,7 +57,7 @@ class ProfilController extends Controller
      * Menghapus akun beserta semua datanya (jurnal ikut terhapus lewat relasi
      * database). Token dicabut dalam satu transaksi supaya tidak ada sisa sesi.
      */
-    public function hapusAkun(Request $request): JsonResponse
+    public function hapusAkun(HapusAkunRequest $request): JsonResponse
     {
         $user = $request->user();
 
