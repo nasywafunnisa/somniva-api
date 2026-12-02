@@ -130,4 +130,26 @@ class JurnalTest extends TestCase
         $this->assertDatabaseMissing('jurnal_tidur', ['user_id' => $saya->id]);
         $this->assertDatabaseHas('jurnal_tidur', ['user_id' => $orangLain->id]);
     }
+
+    public function test_simpan_riwayat_dimatikan_catatan_tidak_disimpan(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['simpan_riwayat' => false]));
+
+        $this->postJson('/api/jurnal', $this->isian())
+            ->assertOk()
+            ->assertJsonPath('tersimpan', false)
+            ->assertJsonPath('data.jam_tidur', '23:00');
+
+        $this->assertDatabaseCount('jurnal_tidur', 0);
+    }
+
+    public function test_simpan_riwayat_menyala_catatan_ditandai_tersimpan(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson('/api/jurnal', $this->isian())
+            ->assertCreated()
+            ->assertJsonPath('tersimpan', true);
+    }
+
 }
