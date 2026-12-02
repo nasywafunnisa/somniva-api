@@ -42,6 +42,14 @@ php artisan test
 
 Tes memakai database SQLite di memori, sehingga database `somniva` tidak tersentuh.
 
+## Data demo
+
+```bash
+php artisan db:seed --class=JurnalContohSeeder
+```
+
+Membuat akun `demo@somniva.test` (kata sandi `rahasia123`) dengan 14 hari catatan tidur. Hanya untuk pengembangan; dilewati di `APP_ENV=production`.
+
 ## Autentikasi
 
 Kirim header berikut pada setiap permintaan:
