@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\LupaSandiController;
 use App\Http\Controllers\Api\Admin\ArtikelAdminController;
 use App\Http\Controllers\Api\Admin\PenggunaAdminController;
 use App\Http\Controllers\Api\Admin\ProgramAdminController;
+use App\Http\Controllers\Api\Admin\StatistikAdminController;
 
 // Publik (tanpa token)
 Route::post('/register', [AuthController::class, 'daftar']);
@@ -28,4 +29,5 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::post('/program/{program}/tugas', [ProgramAdminController::class, 'tambahTugas']);
     Route::put('/program/{program}/tugas/{hari}', [ProgramAdminController::class, 'ubahTugas']);
     Route::delete('/program/{program}/tugas/{hari}', [ProgramAdminController::class, 'hapusTugas']);
+        Route::get('/statistik', [StatistikAdminController::class, 'index']);
 });
