@@ -12,19 +12,22 @@ class PenggunaAdminController extends Controller
     {
         $q = User::where('peran', 'pengguna');
 
-        if ($r->status === 'aktif')    $q->where('aktif', true);
-        if ($r->status === 'nonaktif') $q->where('aktif', false);
+        if ($r->status === 'aktif')
+            $q->where('aktif', true);
+        if ($r->status === 'nonaktif')
+            $q->where('aktif', false);
         if ($k = $r->kata) {
-            $q->where(fn ($w) => $w->where('name', 'like', "%$k%")
-                                   ->orWhere('email', 'like', "%$k%"));
+            $q->where(fn($w) => $w->where('name', 'like', "%$k%")
+                ->orWhere('email', 'like', "%$k%"));
         }
 
-        return $q->latest()->paginate(20)->through(fn ($u) => [
-            'id'     => $u->id,
-            'nama'   => $u->name,
-            'email'  => $u->email,
-            'aktif'  => (bool) $u->aktif,
+        return $q->latest()->paginate(20)->through(fn($u) => [
+            'id' => $u->id,
+            'nama' => $u->name,
+            'email' => $u->email,
+            'aktif' => (bool) $u->aktif,
             'daftar' => $u->created_at->toDateString(),
+            'terakhir_masuk' => $u->tokens()->max('last_used_at'),
         ]);
     }
 
@@ -34,7 +37,8 @@ class PenggunaAdminController extends Controller
         abort_if($user->peran === 'admin', 422, 'Akun admin tidak bisa diubah.');
 
         $user->forceFill(['aktif' => $data['aktif']])->save();
-        if (! $data['aktif']) $user->tokens()->delete();
+        if (!$data['aktif'])
+            $user->tokens()->delete();
 
         return ['id' => $user->id, 'aktif' => $user->aktif];
     }

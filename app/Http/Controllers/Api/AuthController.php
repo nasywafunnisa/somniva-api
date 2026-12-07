@@ -7,11 +7,17 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use App\Models\Pengaturan;
 
 class AuthController extends Controller
 {
     public function daftar(Request $request)
     {
+        if (!Pengaturan::aktif('pendaftaran_buka')) {
+            throw ValidationException::withMessages([
+                'email' => ['Pendaftaran akun baru sedang ditutup.'],
+            ]);
+        }
         $data = $request->validate([
             'nama' => ['required', 'string', 'min:2', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
