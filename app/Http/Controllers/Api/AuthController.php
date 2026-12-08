@@ -11,6 +11,23 @@ use App\Models\Pengaturan;
 
 class AuthController extends Controller
 {
+
+    /** Masa berlaku token admin (jam). Token pengguna biasa tidak kedaluwarsa. */
+    private const MASA_TOKEN_ADMIN_JAM = 8;
+
+    /**
+     * Membuat token login. Token admin kedaluwarsa otomatis supaya token yang
+     * bocor atau lupa dicabut tidak berlaku selamanya.
+     */
+    private function buatToken(User $user): string
+    {
+        $token = $user->peran === 'admin'
+            ? $user->createToken('somniva-admin', ['*'], now()->addHours(self::MASA_TOKEN_ADMIN_JAM))
+            : $user->createToken('somniva');
+
+        return $token->plainTextToken;
+    }
+
     public function daftar(Request $request)
     {
         if (!Pengaturan::aktif('pendaftaran_buka')) {
@@ -60,7 +77,7 @@ class AuthController extends Controller
         }
 
         return response()->json([
-            'token' => $user->createToken('somniva')->plainTextToken,
+            'token' => $this->buatToken($user),
             'pengguna' => $this->bentuk($user),
         ]);
     }

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Program extends Model
 {
     protected $table = 'program';
-    protected $guarded = [];
+    protected $fillable = ['nama', 'status'];
 
     public function tugas(): HasMany
     {

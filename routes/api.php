@@ -11,8 +11,8 @@ use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\Admin\PengaturanAdminController;
 
 // Publik (tanpa token)
-Route::post('/register', [AuthController::class, 'daftar']);
-Route::post('/login', [AuthController::class, 'masuk']);
+Route::post('/register', [AuthController::class, 'daftar'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'masuk'])->middleware('throttle:10,1');
 Route::get('/status', StatusController::class)->middleware('throttle:60,1');
 Route::post('/lupa-sandi', [LupaSandiController::class, 'kirimKode'])->middleware('throttle:5,1');
 Route::post('/cek-kode', [LupaSandiController::class, 'cekKode'])->middleware('throttle:10,1');

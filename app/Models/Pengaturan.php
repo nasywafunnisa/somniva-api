@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Pengaturan extends Model
 {
     protected $table = 'pengaturan';
-    protected $guarded = [];
+    protected $fillable = ['kunci', 'nilai'];
 
     /** Nilai awal sebelum admin pernah mengubahnya. */
     public const BAWAAN = [

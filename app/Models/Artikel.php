@@ -7,6 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class Artikel extends Model
 {
     protected $table = 'artikel';
-    protected $guarded = [];
+    protected $fillable = ['judul', 'kategori', 'isi', 'terbit', 'sumber_nama', 'sumber_url'];
     protected $casts = ['terbit' => 'boolean'];
 }

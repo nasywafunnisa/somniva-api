@@ -22,6 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\PastikanAdmin::class,
         ]);
+
+        // Cek admin harus jalan SEBELUM pencarian data lewat ID di URL. Kalau tidak,
+        // pengguna biasa mendapat 404 (bukan 403) dan bisa menebak ID yang ada.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\PastikanAdmin::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Semua permintaan ke /api/* selalu dijawab JSON (401, 422, dll),

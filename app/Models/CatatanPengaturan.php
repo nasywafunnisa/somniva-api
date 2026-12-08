@@ -7,5 +7,5 @@ use Illuminate\Database\Eloquent\Model;
 class CatatanPengaturan extends Model
 {
     protected $table = 'catatan_pengaturan';
-    protected $guarded = [];
+    protected $fillable = ['teks', 'admin'];
 }
