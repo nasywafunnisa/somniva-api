@@ -12,7 +12,7 @@ use Tests\TestCase;
  * Kata sandi yang dibuat (daftar dan reset) minimal 8 karakter. Masuk tidak
  * dibatasi panjang, supaya akun lama dengan sandi pendek tetap bisa login.
  */
-class SandiMinimalDelapTest extends TestCase
+class SandiMinimalDelapanTest extends TestCase
 {
     use RefreshDatabase;
 
