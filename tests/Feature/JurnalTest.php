@@ -151,5 +151,4 @@ class JurnalTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('tersimpan', true);
     }
-
 }

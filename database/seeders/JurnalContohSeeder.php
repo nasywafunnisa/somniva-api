@@ -15,7 +15,7 @@ use Illuminate\Database\Seeder;
  */
 class JurnalContohSeeder extends Seeder
 {
-        public function run(): void
+    public function run(): void
     {
         // Akun demo punya kata sandi yang diketahui umum: jangan dibuat di produksi.
         if (app()->environment('production')) {

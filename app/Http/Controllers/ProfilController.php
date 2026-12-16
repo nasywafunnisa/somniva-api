@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GantiSandiRequest;
+use App\Http\Requests\HapusAkunRequest;
 use App\Http\Requests\UbahIzinRequest;
 use App\Http\Requests\UbahProfilRequest;
 use App\Http\Resources\PenggunaResource;
@@ -9,7 +11,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Requests\HapusAkunRequest;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /** Profil pengguna, izin privasi, dan penghapusan akun. */
 class ProfilController extends Controller
@@ -51,6 +53,31 @@ class ProfilController extends Controller
         }
 
         return response()->json(['data' => $this->bentukIzin($user->fresh())]);
+    }
+
+    /**
+     * Mengganti kata sandi. Sandi lama sudah dicek di GantiSandiRequest.
+     * Token di perangkat lain dicabut supaya sesi lama (mungkin dipegang orang
+     * lain) tidak tetap berlaku; token yang sedang dipakai dipertahankan.
+     */
+    public function gantiSandi(GantiSandiRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $sekarang = $user->currentAccessToken();
+
+        DB::transaction(function () use ($user, $request, $sekarang) {
+            // Cast "hashed" di model User yang melakukan hashing.
+            $user->forceFill(['password' => $request->validated()['password_baru']])->save();
+
+            $user->tokens()
+                ->when(
+                    $sekarang instanceof PersonalAccessToken,
+                    fn ($q) => $q->where('id', '!=', $sekarang->id)
+                )
+                ->delete();
+        });
+
+        return response()->json(['pesan' => 'Kata sandi sudah diganti.']);
     }
 
     /**

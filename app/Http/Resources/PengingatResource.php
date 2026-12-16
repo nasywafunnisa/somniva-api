@@ -2,13 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Models\PengingatPengguna;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Bentuk pengaturan pengingat untuk aplikasi.
  *
- * @mixin \App\Models\PengingatPengguna
+ * @mixin PengingatPengguna
  */
 class PengingatResource extends JsonResource
 {

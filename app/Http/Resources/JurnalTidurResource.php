@@ -2,13 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Models\JurnalTidur;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Bentuk satu catatan tidur untuk aplikasi. Kolom TIME dikirim "HH:MM".
  *
- * @mixin \App\Models\JurnalTidur
+ * @mixin JurnalTidur
  */
 class JurnalTidurResource extends JsonResource
 {

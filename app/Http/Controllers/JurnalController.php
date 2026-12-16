@@ -21,7 +21,7 @@ class JurnalController extends Controller
         return JurnalTidurResource::collection($catatan)->response();
     }
 
-        /**
+    /**
      * Menyimpan catatan. Kalau tanggal itu sudah ada, catatannya diperbarui
      * (satu catatan per pengguna per hari). 201 bila baru, 200 bila diperbarui.
      *

@@ -114,7 +114,7 @@ class ProfilTest extends TestCase
             ->assertJsonValidationErrors(['simpan_riwayat']);
     }
 
-        public function test_hapus_akun_menghapus_pengguna_jurnal_dan_token(): void
+    public function test_hapus_akun_menghapus_pengguna_jurnal_dan_token(): void
     {
         $user = User::factory()->create(['password' => 'rahasia123']);
         $user->createToken('uji');

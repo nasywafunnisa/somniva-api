@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -9,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Bentuk data pengguna yang boleh dilihat aplikasi.
  * Hanya field yang dibutuhkan; kata sandi dan token tidak pernah ikut.
  *
- * @mixin \App\Models\User
+ * @mixin User
  */
 class PenggunaResource extends JsonResource
 {

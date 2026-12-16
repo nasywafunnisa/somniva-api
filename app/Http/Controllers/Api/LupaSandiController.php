@@ -50,7 +50,7 @@ class LupaSandiController extends Controller
         return response()->json($respons);
     }
 
-        public function cekKode(Request $request)
+    public function cekKode(Request $request)
     {
         $data = $request->validate([
             'email' => ['required', 'email'],
