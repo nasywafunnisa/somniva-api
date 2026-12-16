@@ -77,10 +77,12 @@ class LupaSandiController extends Controller
 
     public function reset(Request $request)
     {
-        $data = $request->validate([
+                $data = $request->validate([
             'email' => ['required', 'email'],
             'kode' => ['required', 'digits:6'],
-            'password' => ['required', 'string', 'min:6'],
+            'password' => ['required', 'string', 'min:8'],
+        ], [
+            'password.min' => 'Kata sandi minimal 8 karakter.',
         ]);
 
         $salah = ValidationException::withMessages([

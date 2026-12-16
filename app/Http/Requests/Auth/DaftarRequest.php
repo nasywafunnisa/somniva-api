@@ -18,7 +18,7 @@ class DaftarRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'min:2', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
+            'password' => ['required', 'string', 'min:8'],
             'target_tidur_jam' => ['nullable', 'integer', 'in:7,8,9'],
         ];
     }
