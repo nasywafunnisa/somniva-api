@@ -26,11 +26,13 @@ class JurnalContohSeeder extends Seeder
             return;
         }
 
-        $user = User::firstOrCreate(
+                // updateOrCreate: kata sandi demo disetel ulang tiap seeder dijalankan,
+        // sehingga akun lama yang sudah ada ikut seragam dengan README.
+        $user = User::updateOrCreate(
             ['email' => 'demo@somniva.test'],
             ['name' => 'Akun Demo', 'password' => 'rahasia123', 'target_tidur_jam' => 8]
         );
-
+        
         // Pola berulang tiap 7 hari agar tiap kelompok perbandingan punya >= 2 catatan.
         $jamTidur = ['22:30', '23:15', '00:10', '22:45', '23:40', '23:00', '00:30'];
         $gadget = [20, 75, 45, 90, 15, 60, 30];
