@@ -3,44 +3,22 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\DaftarRequest;
+use App\Http\Requests\Auth\MasukRequest;
+use App\Http\Resources\PenggunaResource;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
-use App\Models\Pengaturan;
 
+/** Daftar, masuk, keluar, dan data diri pengguna (token Sanctum). */
 class AuthController extends Controller
 {
-
-    /** Masa berlaku token admin (jam). Token pengguna biasa tidak kedaluwarsa. */
-    private const MASA_TOKEN_ADMIN_JAM = 8;
-
-    /**
-     * Membuat token login. Token admin kedaluwarsa otomatis supaya token yang
-     * bocor atau lupa dicabut tidak berlaku selamanya.
-     */
-    private function buatToken(User $user): string
+    /** Membuat akun baru lalu langsung memberi token (201). */
+    public function daftar(DaftarRequest $request): JsonResponse
     {
-        $token = $user->peran === 'admin'
-            ? $user->createToken('somniva-admin', ['*'], now()->addHours(self::MASA_TOKEN_ADMIN_JAM))
-            : $user->createToken('somniva');
-
-        return $token->plainTextToken;
-    }
-
-    public function daftar(Request $request)
-    {
-        if (!Pengaturan::aktif('pendaftaran_buka')) {
-            throw ValidationException::withMessages([
-                'email' => ['Pendaftaran akun baru sedang ditutup.'],
-            ]);
-        }
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'min:2', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
-            'target_tidur_jam' => ['nullable', 'integer', 'in:7,8,9'],
-        ]);
+        $data = $request->validated();
 
         $user = User::create([
             'name' => $data['nama'],
@@ -49,60 +27,57 @@ class AuthController extends Controller
             'target_tidur_jam' => $data['target_tidur_jam'] ?? 8,
         ]);
 
-        return response()->json([
-            'token' => $user->createToken('somniva')->plainTextToken,
-            'pengguna' => $this->bentuk($user),
-        ], 201);
+        return $this->responsToken($user, 201);
     }
 
-    public function masuk(Request $request)
+    /**
+     * Memeriksa email dan sandi. Pesan galat sengaja sama untuk email yang
+     * tidak terdaftar maupun sandi salah, supaya akun tidak bisa ditebak.
+     */
+    public function masuk(MasukRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+        $data = $request->validated();
 
         $user = User::where('email', $data['email'])->first();
 
-        if (!$user || !Hash::check($data['password'], $user->password)) {
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['Email atau kata sandi belum cocok.'],
             ]);
         }
 
-        if (!$user->aktif) {
+        // Akun yang dinonaktifkan admin tidak boleh masuk.
+        if (! $user->aktif) {
             throw ValidationException::withMessages([
-                'email' => 'Akun ini dinonaktifkan. Hubungi admin.',
+                'email' => ['Akun ini dinonaktifkan. Hubungi admin.'],
             ]);
         }
 
-        return response()->json([
-            'token' => $this->buatToken($user),
-            'pengguna' => $this->bentuk($user),
-        ]);
+        return $this->responsToken($user);
     }
 
-    public function keluar(Request $request)
+    /** Mencabut token yang sedang dipakai (hanya perangkat ini). */
+    public function keluar(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['pesan' => 'Berhasil keluar.']);
     }
 
-    public function saya(Request $request)
+    /** Data pengguna yang sedang login; dipakai aplikasi untuk memulihkan sesi. */
+    public function saya(Request $request): JsonResponse
     {
-        return response()->json(['pengguna' => $this->bentuk($request->user())]);
+        return response()->json([
+            'pengguna' => new PenggunaResource($request->user()),
+        ]);
     }
 
-    private function bentuk(User $user): array
+    /** Membuat token baru dan membungkusnya bersama data pengguna. */
+    private function responsToken(User $user, int $status = 200): JsonResponse
     {
-        return [
-            'id' => $user->id,
-            'nama' => $user->name,
-            'email' => $user->email,
-            'peran' => $user->peran,
-            'target_tidur_jam' => $user->target_tidur_jam,
-            'jam_bangun' => $user->jam_bangun,
-        ];
+        return response()->json([
+            'token' => $user->createToken('somniva')->plainTextToken,
+            'pengguna' => new PenggunaResource($user),
+        ], $status);
     }
 }
