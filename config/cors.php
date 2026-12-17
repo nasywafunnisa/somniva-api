@@ -1,15 +1,16 @@
 <?php
 
 /*
- * CORS hanya berlaku untuk peramban (versi web). Aplikasi HP tidak terpengaruh.
+ * CORS hanya berlaku untuk peramban (aplikasi pengguna versi web dan panel
+ * admin). Aplikasi HP tidak terpengaruh.
  * Asal yang diizinkan diatur lewat CORS_ALLOWED_ORIGINS di .env, dipisah koma,
- * misalnya: https://somniva.example,https://www.somniva.example
+ * misalnya: https://somniva.example,https://admin.somniva.example
  * Tanpa isian itu, tidak ada asal luar yang diizinkan.
  */
 return [
     'paths' => ['api/*'],
 
-    'allowed_methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
     'allowed_origins' => array_values(array_filter(
         array_map('trim', explode(',', (string) env('CORS_ALLOWED_ORIGINS', '')))

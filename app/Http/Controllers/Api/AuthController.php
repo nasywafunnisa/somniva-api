@@ -46,6 +46,13 @@ class AuthController extends Controller
             ]);
         }
 
+        // Akun yang dinonaktifkan admin tidak boleh masuk.
+        if (! $user->aktif) {
+            throw ValidationException::withMessages([
+                'email' => ['Akun ini dinonaktifkan. Hubungi admin.'],
+            ]);
+        }
+
         return $this->responsToken($user);
     }
 

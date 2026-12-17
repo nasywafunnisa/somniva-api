@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Middleware\PastikanAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,6 +17,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // Untuk /api/*, jangan mengarahkan ke halaman login (tidak ada di API ini).
         $middleware->redirectGuestsTo(
             fn ($request) => $request->is('api/*') ? null : route('login')
+        );
+
+        // Alias middleware khusus admin
+        $middleware->alias([
+            'admin' => PastikanAdmin::class,
+        ]);
+
+        // Cek admin harus jalan SEBELUM pencarian data lewat ID di URL. Kalau tidak,
+        // pengguna biasa mendapat 404 (bukan 403) dan bisa menebak ID yang ada.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: PastikanAdmin::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
