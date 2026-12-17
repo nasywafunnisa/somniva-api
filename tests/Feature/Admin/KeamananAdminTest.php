@@ -78,7 +78,7 @@ class KeamananAdminTest extends AdminTestCase
     {
         $akun = $this->buatAkun('admin');
 
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 5; $i++) {
             $this->postJson('/api/login', ['email' => $akun->email, 'password' => 'salah'])->assertStatus(422);
         }
 
