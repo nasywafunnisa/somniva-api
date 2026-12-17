@@ -17,7 +17,7 @@ class JurnalContohSeeder extends Seeder
 {
     public function run(): void
     {
-                // Akun demo punya kata sandi yang diketahui umum, jadi hanya boleh dibuat
+        // Akun demo punya kata sandi yang diketahui umum, jadi hanya boleh dibuat
         // di lingkungan lokal dan tes (daftar izin, bukan daftar larangan, supaya
         // lingkungan lain seperti staging ikut terlindungi).
         if (! app()->environment(['local', 'testing'])) {
@@ -26,13 +26,13 @@ class JurnalContohSeeder extends Seeder
             return;
         }
 
-                // updateOrCreate: kata sandi demo disetel ulang tiap seeder dijalankan,
+        // updateOrCreate: kata sandi demo disetel ulang tiap seeder dijalankan,
         // sehingga akun lama yang sudah ada ikut seragam dengan README.
         $user = User::updateOrCreate(
             ['email' => 'demo@somniva.test'],
             ['name' => 'Akun Demo', 'password' => 'rahasia123', 'target_tidur_jam' => 8]
         );
-        
+
         // Pola berulang tiap 7 hari agar tiap kelompok perbandingan punya >= 2 catatan.
         $jamTidur = ['22:30', '23:15', '00:10', '22:45', '23:40', '23:00', '00:30'];
         $gadget = [20, 75, 45, 90, 15, 60, 30];
