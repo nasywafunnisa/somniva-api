@@ -25,10 +25,10 @@ class AdminSeeder extends Seeder
 
         $admin = User::firstOrNew(['email' => 'admin@somniva.id']);
         $admin->forceFill([
-            'name'     => 'Admin Somniva',
+            'name' => 'Admin Somniva',
             'password' => $sandi ?: 'admin12345',
-            'peran'    => 'admin',
-            'aktif'    => true,
+            'peran' => 'admin',
+            'aktif' => true,
         ])->save();
     }
 }

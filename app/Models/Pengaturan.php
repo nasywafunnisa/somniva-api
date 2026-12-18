@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 class Pengaturan extends Model
 {
     protected $table = 'pengaturan';
+
     protected $fillable = ['kunci', 'nilai'];
 
     /** Nilai awal sebelum admin pernah mengubahnya. */
     public const BAWAAN = [
         'pendaftaran_buka' => true,
         'notifikasi_email' => true,
-        'pemeliharaan'     => false,
+        'pemeliharaan' => false,
     ];
 
     /** @return array<string, bool> */

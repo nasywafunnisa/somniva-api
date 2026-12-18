@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\ProgramPengguna;
 use App\Services\ProgramHarian;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -9,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * Bentuk status program untuk aplikasi.
  *
- * @mixin \App\Models\ProgramPengguna
+ * @mixin ProgramPengguna
  */
 class ProgramResource extends JsonResource
 {

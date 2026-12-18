@@ -30,23 +30,23 @@ class StatistikAdminController extends Controller
         $terbanyak = Program::where('peserta', '>', 0)->orderByDesc('peserta')->first();
 
         return [
-            'total_pengguna'          => (clone $pengguna)->count(),
+            'total_pengguna' => (clone $pengguna)->count(),
             'pengguna_baru_bulan_ini' => (clone $pengguna)->where('created_at', '>=', now()->startOfMonth())->count(),
             // Aktif = punya sesi (token) yang dibuat atau dipakai dalam 7 hari.
-            'aktif_7_hari'            => (clone $pengguna)->whereHas('tokens', fn ($t) => $t
+            'aktif_7_hari' => (clone $pengguna)->whereHas('tokens', fn ($t) => $t
                 ->where('last_used_at', '>=', $batasAktif)
                 ->orWhere('created_at', '>=', $batasAktif))->count(),
-            'artikel_terbit'          => Artikel::where('terbit', true)->count(),
-            'artikel_draf'            => Artikel::where('terbit', false)->count(),
-            'peserta_program'         => (int) Program::sum('peserta'),
-            'program_terbanyak'       => $terbanyak?->nama,
-            'pendaftar_7_hari'        => $pendaftar,
-            'artikel_populer'         => Artikel::where('terbit', true)
+            'artikel_terbit' => Artikel::where('terbit', true)->count(),
+            'artikel_draf' => Artikel::where('terbit', false)->count(),
+            'peserta_program' => (int) Program::sum('peserta'),
+            'program_terbanyak' => $terbanyak?->nama,
+            'pendaftar_7_hari' => $pendaftar,
+            'artikel_populer' => Artikel::where('terbit', true)
                 ->orderByDesc('dibaca')->limit(3)->get()
                 ->map(fn ($a) => [
-                    'judul'    => $a->judul,
+                    'judul' => $a->judul,
                     'kategori' => $a->kategori,
-                    'dibaca'   => (int) $a->dibaca,
+                    'dibaca' => (int) $a->dibaca,
                 ])->values(),
         ];
     }

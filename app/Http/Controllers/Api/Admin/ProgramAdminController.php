@@ -18,7 +18,7 @@ class ProgramAdminController extends Controller
             'nama' => $p->nama,
             'status' => $p->status,
             'peserta' => (int) $p->peserta,
-            'tugas' => $p->tugas->map(fn($t) => [
+            'tugas' => $p->tugas->map(fn ($t) => [
                 'hari' => $t->hari,
                 'teks' => $t->teks,
             ])->values(),
@@ -97,7 +97,7 @@ class ProgramAdminController extends Controller
 
         // Nomor hari sesudahnya digeser naik, sama seperti di tampilan.
         $program->tugas()->orderBy('hari')->get()
-            ->each(fn($t, $i) => $t->update(['hari' => $i + 1]));
+            ->each(fn ($t, $i) => $t->update(['hari' => $i + 1]));
         $program->load('tugas');
 
         return $this->bentuk($program);

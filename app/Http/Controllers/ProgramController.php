@@ -12,9 +12,7 @@ use Illuminate\Http\Request;
 /** Program tidur 14 hari milik pengguna yang sedang login. */
 class ProgramController extends Controller
 {
-    public function __construct(private readonly ProgramHarian $program)
-    {
-    }
+    public function __construct(private readonly ProgramHarian $program) {}
 
     /** Status program. Kalau belum pernah dibuka, dimulai hari ini (Hari 1). */
     public function tampil(Request $request): JsonResponse
@@ -67,7 +65,7 @@ class ProgramController extends Controller
         return $this->respons($this->program->majuSatuHari($program));
     }
 
-        /**
+    /**
      * Membungkus status program menjadi {"data": ...}. Status dipaksa 200,
      * karena Laravel otomatis memakai 201 untuk model yang baru dibuat.
      */

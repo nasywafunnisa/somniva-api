@@ -21,7 +21,7 @@ class PenggunaAdminController extends Controller
     {
         $filter = $r->validate([
             'status' => ['nullable', 'in:semua,aktif,nonaktif'],
-            'kata'   => ['nullable', 'string', 'max:100'],
+            'kata' => ['nullable', 'string', 'max:100'],
         ]);
 
         $q = User::where('peran', 'pengguna');
@@ -39,10 +39,10 @@ class PenggunaAdminController extends Controller
         }
 
         return $q->latest()->paginate(self::PER_HALAMAN)->through(fn ($u) => [
-            'id'     => $u->id,
-            'nama'   => $u->name,
-            'email'  => $u->email,
-            'aktif'  => (bool) $u->aktif,
+            'id' => $u->id,
+            'nama' => $u->name,
+            'email' => $u->email,
+            'aktif' => (bool) $u->aktif,
             'daftar' => $u->created_at->toDateString(),
         ]);
     }
@@ -64,9 +64,9 @@ class PenggunaAdminController extends Controller
         }
 
         Log::info('admin.ubah_status_pengguna', [
-            'admin_id'  => $r->user()->id,
+            'admin_id' => $r->user()->id,
             'target_id' => $user->id,
-            'aktif'     => (bool) $user->aktif,
+            'aktif' => (bool) $user->aktif,
         ]);
 
         return ['id' => $user->id, 'aktif' => (bool) $user->aktif];

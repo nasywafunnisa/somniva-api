@@ -16,12 +16,12 @@ class ArtikelAdminController extends Controller
     private function aturan(?int $idSaatIni = null): array
     {
         return [
-            'judul'       => ['required', 'string', 'max:150'],
-            'kategori'    => ['required', 'in:Kebiasaan,Kafein,Kamar,Relaksasi'],
-            'isi'         => ['required', 'string'],
-            'terbit'      => ['boolean'],
+            'judul' => ['required', 'string', 'max:150'],
+            'kategori' => ['required', 'in:Kebiasaan,Kafein,Kamar,Relaksasi'],
+            'isi' => ['required', 'string'],
+            'terbit' => ['boolean'],
             'sumber_nama' => ['nullable', 'string', 'max:100'],
-            'sumber_url'  => [
+            'sumber_url' => [
                 'nullable', 'url:http,https', 'max:500',
                 Rule::unique('artikel', 'sumber_url')->ignore($idSaatIni),
             ],

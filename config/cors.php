@@ -1,10 +1,11 @@
 <?php
 
 /*
- * CORS: siapa saja yang boleh memanggil API dari browser.
- * Di lokal, localhost dengan port apa pun diizinkan (flutter run memakai port acak).
- * Di production, isi CORS_ALLOWED_ORIGINS di .env, contoh:
- *   CORS_ALLOWED_ORIGINS=https://admin.somniva.id,https://app.somniva.id
+ * CORS hanya berlaku untuk peramban (aplikasi pengguna versi web dan panel
+ * admin). Aplikasi HP tidak terpengaruh.
+ * Asal yang diizinkan diatur lewat CORS_ALLOWED_ORIGINS di .env, dipisah koma,
+ * misalnya: https://somniva.example,https://admin.somniva.example
+ * Tanpa isian itu, tidak ada asal luar yang diizinkan.
  */
 return [
     'paths' => ['api/*'],
@@ -15,9 +16,11 @@ return [
         array_map('trim', explode(',', (string) env('CORS_ALLOWED_ORIGINS', '')))
     )),
 
-    'allowed_origins_patterns' => env('APP_ENV') === 'production'
-        ? []
-        : ['#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#'],
+    // Saat pengembangan, `flutter run -d chrome` memakai port acak di localhost.
+    // Pola ini hanya aktif di lingkungan local.
+    'allowed_origins_patterns' => env('APP_ENV') === 'local'
+        ? ['#^http://(localhost|127\.0\.0\.1)(:\d+)?$#']
+        : [],
 
     'allowed_headers' => ['Accept', 'Authorization', 'Content-Type', 'X-Requested-With'],
 
@@ -25,5 +28,6 @@ return [
 
     'max_age' => 600,
 
+    // Autentikasi memakai token Bearer, bukan cookie, jadi kredensial tidak dikirim.
     'supports_credentials' => false,
 ];

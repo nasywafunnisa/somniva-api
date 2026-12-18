@@ -17,13 +17,13 @@ abstract class AdminTestCase extends TestCase
         static $urut = 0;
         $urut++;
 
-        $user = new User();
+        $user = new User;
         $user->forceFill(array_merge([
-            'name'     => "Akun {$peran} {$urut}",
-            'email'    => "{$peran}{$urut}@tes.id",
+            'name' => "Akun {$peran} {$urut}",
+            'email' => "{$peran}{$urut}@tes.id",
             'password' => 'rahasia12345',
-            'peran'    => $peran,
-            'aktif'    => true,
+            'peran' => $peran,
+            'aktif' => true,
         ], $lain))->save();
 
         return $user;

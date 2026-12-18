@@ -13,7 +13,7 @@ class PengaturanAdminController extends Controller
     private const LABEL = [
         'pendaftaran_buka' => ['Pendaftaran dibuka', 'Pendaftaran ditutup'],
         'notifikasi_email' => ['Notifikasi email dinyalakan', 'Notifikasi email dimatikan'],
-        'pemeliharaan'     => ['Mode pemeliharaan diaktifkan', 'Mode pemeliharaan dimatikan'],
+        'pemeliharaan' => ['Mode pemeliharaan diaktifkan', 'Mode pemeliharaan dimatikan'],
     ];
 
     private function bentuk(): array
@@ -22,7 +22,7 @@ class PengaturanAdminController extends Controller
         foreach (CatatanPengaturan::query()->latest('id')->limit(20)->get() as $c) {
             /** @var CatatanPengaturan $c */
             $catatan[] = [
-                'teks'  => $c->teks,
+                'teks' => $c->teks,
                 'admin' => $c->admin,
                 'waktu' => $c->created_at->toIso8601String(),
             ];
@@ -41,7 +41,7 @@ class PengaturanAdminController extends Controller
         $data = $r->validate([
             'pendaftaran_buka' => ['sometimes', 'boolean'],
             'notifikasi_email' => ['sometimes', 'boolean'],
-            'pemeliharaan'     => ['sometimes', 'boolean'],
+            'pemeliharaan' => ['sometimes', 'boolean'],
         ]);
 
         $sekarang = Pengaturan::semua();
@@ -52,7 +52,7 @@ class PengaturanAdminController extends Controller
             }
             Pengaturan::atur($kunci, $nilai);
             CatatanPengaturan::create([
-                'teks'  => self::LABEL[$kunci][$nilai ? 0 : 1],
+                'teks' => self::LABEL[$kunci][$nilai ? 0 : 1],
                 'admin' => $r->user()->name,
             ]);
         }

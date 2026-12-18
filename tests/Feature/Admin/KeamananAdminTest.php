@@ -15,23 +15,23 @@ class KeamananAdminTest extends AdminTestCase
     public static function rutAdmin(): array
     {
         return [
-            'statistik'         => ['GET', '/api/admin/statistik'],
-            'pengaturan baca'   => ['GET', '/api/admin/pengaturan'],
-            'pengaturan ubah'   => ['PATCH', '/api/admin/pengaturan'],
-            'pengguna daftar'   => ['GET', '/api/admin/pengguna'],
-            'pengguna status'   => ['PATCH', '/api/admin/pengguna/1/status'],
-            'artikel daftar'    => ['GET', '/api/admin/artikel'],
-            'artikel buat'      => ['POST', '/api/admin/artikel'],
-            'artikel impor'     => ['POST', '/api/admin/artikel/impor'],
-            'artikel ubah'      => ['PUT', '/api/admin/artikel/1'],
-            'artikel hapus'     => ['DELETE', '/api/admin/artikel/1'],
-            'program daftar'    => ['GET', '/api/admin/program'],
-            'program buat'      => ['POST', '/api/admin/program'],
-            'program ubah'      => ['PATCH', '/api/admin/program/1'],
-            'program hapus'     => ['DELETE', '/api/admin/program/1'],
-            'tugas tambah'      => ['POST', '/api/admin/program/1/tugas'],
-            'tugas ubah'        => ['PUT', '/api/admin/program/1/tugas/1'],
-            'tugas hapus'       => ['DELETE', '/api/admin/program/1/tugas/1'],
+            'statistik' => ['GET', '/api/admin/statistik'],
+            'pengaturan baca' => ['GET', '/api/admin/pengaturan'],
+            'pengaturan ubah' => ['PATCH', '/api/admin/pengaturan'],
+            'pengguna daftar' => ['GET', '/api/admin/pengguna'],
+            'pengguna status' => ['PATCH', '/api/admin/pengguna/1/status'],
+            'artikel daftar' => ['GET', '/api/admin/artikel'],
+            'artikel buat' => ['POST', '/api/admin/artikel'],
+            'artikel impor' => ['POST', '/api/admin/artikel/impor'],
+            'artikel ubah' => ['PUT', '/api/admin/artikel/1'],
+            'artikel hapus' => ['DELETE', '/api/admin/artikel/1'],
+            'program daftar' => ['GET', '/api/admin/program'],
+            'program buat' => ['POST', '/api/admin/program'],
+            'program ubah' => ['PATCH', '/api/admin/program/1'],
+            'program hapus' => ['DELETE', '/api/admin/program/1'],
+            'tugas tambah' => ['POST', '/api/admin/program/1/tugas'],
+            'tugas ubah' => ['PUT', '/api/admin/program/1/tugas/1'],
+            'tugas hapus' => ['DELETE', '/api/admin/program/1/tugas/1'],
         ];
     }
 
@@ -78,7 +78,7 @@ class KeamananAdminTest extends AdminTestCase
     {
         $akun = $this->buatAkun('admin');
 
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 5; $i++) {
             $this->postJson('/api/login', ['email' => $akun->email, 'password' => 'salah'])->assertStatus(422);
         }
 

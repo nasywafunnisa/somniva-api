@@ -15,16 +15,20 @@ use Illuminate\Database\Seeder;
  */
 class JurnalContohSeeder extends Seeder
 {
-        public function run(): void
+    public function run(): void
     {
-        // Akun demo punya kata sandi yang diketahui umum: jangan dibuat di produksi.
-        if (app()->environment('production')) {
-            $this->command?->warn('Seeder demo dilewati di lingkungan produksi.');
+        // Akun demo punya kata sandi yang diketahui umum, jadi hanya boleh dibuat
+        // di lingkungan lokal dan tes (daftar izin, bukan daftar larangan, supaya
+        // lingkungan lain seperti staging ikut terlindungi).
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('Seeder demo hanya berjalan di lingkungan local atau testing.');
 
             return;
         }
 
-        $user = User::firstOrCreate(
+        // updateOrCreate: kata sandi demo disetel ulang tiap seeder dijalankan,
+        // sehingga akun lama yang sudah ada ikut seragam dengan README.
+        $user = User::updateOrCreate(
             ['email' => 'demo@somniva.test'],
             ['name' => 'Akun Demo', 'password' => 'rahasia123', 'target_tidur_jam' => 8]
         );

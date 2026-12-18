@@ -15,6 +15,12 @@ use Illuminate\Validation\ValidationException;
 /** Daftar, masuk, keluar, dan data diri pengguna (token Sanctum). */
 class AuthController extends Controller
 {
+    /**
+     * Masa berlaku token admin (jam). Token pengguna biasa tidak diberi batas
+     * sendiri: kedaluwarsanya mengikuti pengaturan bawaan Sanctum (30 hari).
+     */
+    private const MASA_TOKEN_ADMIN_JAM = 8;
+
     /** Membuat akun baru lalu langsung memberi token (201). */
     public function daftar(DaftarRequest $request): JsonResponse
     {
@@ -76,8 +82,21 @@ class AuthController extends Controller
     private function responsToken(User $user, int $status = 200): JsonResponse
     {
         return response()->json([
-            'token' => $user->createToken('somniva')->plainTextToken,
+            'token' => $this->buatToken($user),
             'pengguna' => new PenggunaResource($user),
         ], $status);
+    }
+
+    /**
+     * Membuat token login. Token admin kedaluwarsa otomatis supaya token yang
+     * bocor atau lupa dicabut tidak berlaku selamanya.
+     */
+    private function buatToken(User $user): string
+    {
+        $token = $user->peran === 'admin'
+            ? $user->createToken('somniva-admin', ['*'], now()->addHours(self::MASA_TOKEN_ADMIN_JAM))
+            : $user->createToken('somniva');
+
+        return $token->plainTextToken;
     }
 }

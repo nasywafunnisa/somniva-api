@@ -15,11 +15,12 @@ use RuntimeException;
 class ImporArtikel
 {
     private const MAKS_ALIH = 3;
+
     private const MAKS_BYTE = 1_500_000;
 
     private const KATA_KUNCI = [
-        'Kafein'    => ['kafein', 'kopi', 'caffeine', 'coffee', 'minuman energi'],
-        'Kamar'     => ['kamar', 'kasur', 'bantal', 'bedroom', 'mattress', 'pencahayaan'],
+        'Kafein' => ['kafein', 'kopi', 'caffeine', 'coffee', 'minuman energi'],
+        'Kamar' => ['kamar', 'kasur', 'bantal', 'bedroom', 'mattress', 'pencahayaan'],
         'Relaksasi' => ['relaks', 'relax', 'meditasi', 'meditation', 'napas', 'breathing', 'stres', 'stress', 'cemas', 'anxiety'],
     ];
 
@@ -96,13 +97,13 @@ class ImporArtikel
             $res = Http::timeout(8)
                 ->withHeaders([
                     'User-Agent' => 'SomnivaAdmin/1.0 (impor tautan artikel)',
-                    'Accept'     => 'text/html,application/xhtml+xml',
+                    'Accept' => 'text/html,application/xhtml+xml',
                 ])
                 ->withOptions([
                     'allow_redirects' => false,
                     // Kunci ke IP yang sudah diperiksa, supaya tidak dibelokkan lewat DNS.
-                    'curl'            => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]],
-                    'on_headers'      => function ($r) {
+                    'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]],
+                    'on_headers' => function ($r) {
                         if ((int) $r->getHeaderLine('Content-Length') > self::MAKS_BYTE) {
                             throw new RuntimeException('Halaman terlalu besar.');
                         }
@@ -117,6 +118,7 @@ class ImporArtikel
                     throw new RuntimeException('Pengalihan halaman tidak dikenali.');
                 }
                 $url = $this->bersihkan($this->gabung($url, $lokasi));
+
                 continue;
             }
             if (! $res->successful()) {
@@ -171,7 +173,7 @@ class ImporArtikel
     /** @return array{judul: string, isi: string, kategori: string, sumber_nama: string, sumber_url: string} */
     public function urai(string $html, string $url): array
     {
-        $dom = new DOMDocument();
+        $dom = new DOMDocument;
         $lama = libxml_use_internal_errors(true);
         $dom->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET);
         libxml_clear_errors();
@@ -210,11 +212,11 @@ class ImporArtikel
         $ringkasan = $meta(['og:description', 'description', 'twitter:description']);
 
         return [
-            'judul'       => mb_strimwidth($judul, 0, 150, '…'),
-            'isi'         => mb_strimwidth($ringkasan, 0, 500, '…'),
-            'kategori'    => $this->tebakKategori($judul.' '.$ringkasan),
+            'judul' => mb_strimwidth($judul, 0, 150, '…'),
+            'isi' => mb_strimwidth($ringkasan, 0, 500, '…'),
+            'kategori' => $this->tebakKategori($judul.' '.$ringkasan),
             'sumber_nama' => mb_strimwidth($situs, 0, 100, ''),
-            'sumber_url'  => $url,
+            'sumber_url' => $url,
         ];
     }
 

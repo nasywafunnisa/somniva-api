@@ -13,7 +13,7 @@ class StatusController extends Controller
         $p = Pengaturan::semua();
 
         return [
-            'pemeliharaan'     => $p['pemeliharaan'],
+            'pemeliharaan' => $p['pemeliharaan'],
             'pendaftaran_buka' => $p['pendaftaran_buka'],
         ];
     }
